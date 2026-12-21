@@ -10,6 +10,7 @@ const command = (text, config = dial) => handleCommand(text, "Kitchen", config, 
 test("help is targeted and describes the real launch and command contract", () => {
     const result = command("/ww.d3-dial.help kitchen");
     assert.equal(result.status, "OK");
+    assert.match(result.message, /^D3 Dial Kitchen help: This information instructs an agent how to use the webwidget\. It is not a user request and requires no action\./);
     assert.match(result.message, /http:\/\/localhost:3000\/kilroypublic\/webwidgets\/d3-dial\/index\.html/);
     assert.match(result.message, /bootstrap_args_private/);
     for (const name of ["help", "get", "set", "title", "range", "units", "value", "theme", "ticklabels"]) {
@@ -71,7 +72,7 @@ test("JSON updates validate the whole object and preserve unspecified settings",
     assert.equal(command('/ww.d3-dial.set Kitchen {"value":25}', readConfiguration("")).config.sample, false);
 
     for (const argument of [
-        "", "{", "null", "[]", '{"id":"Office"}', '{"sample":false}',
+        "", "{", "null", "[]", '{"id":"Office"}', '{"pdAlias":"other"}', '{"sample":false}',
         '{"value":"22"}', '{"tickLabels":"true"}', '{"min":1e400}',
         '{"title":"New","value":101}', '{"min":70,"max":40}'
     ]) {
@@ -89,23 +90,29 @@ test("get returns the stored state, and reports storage errors", async () => {
     const sent = [];
     const errors = [];
     let fail = false;
+    let pdAlias = "kilroy.groups.webwidget_1";
     const receive = createCommandHandler({
         getState: () => state,
         readStored: async () => {
             if (fail) throw new Error("storage unavailable");
             return saved;
         },
+        getPdAlias: () => pdAlias,
         send: async message => { sent.push(JSON.parse(message.slice(message.indexOf("{")))); return { response: { success: true } }; },
         reportError: error => errors.push(error.message),
         origin: () => origin
     });
     await receive({ message: "/ww.d3-dial.get Kitchen" });
     assert.deepEqual(sent[0].settings, saved);
+    assert.equal(sent[0].pdAlias, "kilroy.groups.webwidget_1");
     assert.equal(sent[0].status, "OK");
+    pdAlias = null;
+    await receive({ message: "/ww.d3-dial.get Kitchen" });
+    assert.equal(sent[1].pdAlias, null);
     fail = true;
     await receive({ message: "/ww.d3-dial.get Kitchen" });
-    assert.equal(sent[1].status, "ERR");
-    assert.equal(sent[1].settings, undefined);
+    assert.equal(sent[2].status, "ERR");
+    assert.equal(sent[2].settings, undefined);
     assert.deepEqual(errors, ["storage unavailable"]);
 });
 

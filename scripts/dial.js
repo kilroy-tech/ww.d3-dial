@@ -194,6 +194,7 @@ const receiveMessage = createCommandHandler({
         }
     },
     readStored: () => persistence.read(),
+    getPdAlias: () => sdk.hostType === "kilroy" ? sdk.alias : null,
     send: message => sdk.sendMessage(message, { type: "text/plain" }),
     reportError: showError,
     origin: () => window.location.origin

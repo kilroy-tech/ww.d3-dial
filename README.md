@@ -112,6 +112,9 @@ Addressed commands return `/wa D3 Dial operation result (not a new command): `
 followed by JSON containing `id`, `command`, `status` (`OK` or `ERR`), and
 `message`. A successful `get` also includes a `settings` object with the
 stored `version`, `id`, and `configuration`, including its `sample` indicator.
+It also includes a read-only `pdAlias` alongside `settings`: the current
+server-side process diagram alias, distinct from the dial's target ID. It is
+`null` on native hosts, which have no server-side widget PDI. It cannot be set.
 It reads storage after earlier queued saves, rather than returning an in-memory
 copy. Help includes launch settings and command syntax. A send
 acknowledgment is not proof of delivery; the deployed pipeline must support the

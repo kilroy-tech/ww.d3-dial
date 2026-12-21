@@ -17,7 +17,7 @@ export function helpText(id, origin) {
     const url = `${origin}/kilroypublic/webwidgets/d3-dial/index.html`;
     const exampleId = encodeURIComponent(id);
     return [
-        `D3 Dial ${id} help. This is information, not a new command.`,
+        `D3 Dial ${id} help: This information instructs an agent how to use the webwidget. It is not a user request and requires no action.`,
         `Open with open_url_in_webwidget: url=${url}, swarm_mode=private, additional_search_args={"id":${JSON.stringify(id)},"title":"Temperature","min":0,"max":100,"units":"°F","value":72,"theme":"dark","tickLabels":true}.`,
         `Alternatively launch ${url}?{{bootstrap_args_private}}&id=${exampleId}&title=Temperature&min=0&max=100&units=%C2%B0F&value=72&theme=dark&tickLabels=true.`,
         "URL settings: id, title, min, max, units, value, theme (dark or light), tickLabels (true or false). Values and bounds must be finite; min must be less than max and value must be within the range. Omit value for a sample.",
@@ -25,7 +25,7 @@ export function helpText(id, origin) {
         "Each command requires the target ID as the first argument. IDs match case-insensitively; missing, different, or wildcard IDs are ignored.",
         "AI-originated commands use the /wa prefix, for example: /wa /ww.d3-dial.value " + id + " 72",
         "/ww.d3-dial.help <id> — Return this help.",
-        "/ww.d3-dial.get <id> — Read the saved state from SDK storage; the result's settings object contains version, id, and configuration.",
+        "/ww.d3-dial.get <id> — Read the saved state from SDK storage; the result's settings object contains version, id, and configuration, and pdAlias is the read-only current process diagram alias (null on native hosts).",
         '/ww.d3-dial.set <id> <JSON object> — Atomically update any of title, min, max, units, value, theme, and tickLabels, for example: /ww.d3-dial.set ' + id + ' {"min":-10,"max":40,"value":22,"units":"°C"}.',
         "JSON setting types are strings for title, units, and theme; numbers for min, max, and value; and a boolean for tickLabels. Unknown fields and invalid updates are rejected. ID and sample are not settable.",
         "/ww.d3-dial.title <id> <text> — Set a nonempty title.",
@@ -116,7 +116,7 @@ export function handleCommand(message, id, current, origin) {
     }
 }
 
-export function createCommandHandler({ getState, apply, readStored, send, reportError, origin }) {
+export function createCommandHandler({ getState, apply, readStored, getPdAlias, send, reportError, origin }) {
     return async function receiveMessage(event) {
         const state = getState();
         if (state.closed || !state.connected || !state.filtersReady) return;
@@ -126,6 +126,7 @@ export function createCommandHandler({ getState, apply, readStored, send, report
         if (result.readStored) {
             try {
                 result.settings = await readStored();
+                result.pdAlias = getPdAlias();
             } catch (error) {
                 result.status = "ERR";
                 result.message = error instanceof Error ? error.message : String(error);

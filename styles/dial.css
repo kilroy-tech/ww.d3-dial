@@ -41,7 +41,7 @@ header > div { min-width: 0; }
 
 .header-controls {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     flex: none;
 }
 
