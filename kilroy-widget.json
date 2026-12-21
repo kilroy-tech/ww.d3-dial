@@ -1,0 +1,6 @@
+{
+  "name": "D3 Dial",
+  "description": "An animated D3 gauge for displaying a measurement.",
+  "swarm": "private",
+  "audience": "group"
+}

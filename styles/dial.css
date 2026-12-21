@@ -1,0 +1,120 @@
+:root {
+    color-scheme: dark;
+    font-family: "Avenir Next", "Segoe UI", sans-serif;
+    color: #f0f0f0;
+    background: #181818;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+    color: #1b1b1b;
+    background: #f4f4f4;
+}
+
+:root[data-theme="light"] .widget-id { color: #555; }
+
+:root[data-theme="light"] #error-status { color: #a32121; background: #fff; }
+
+* { box-sizing: border-box; }
+
+body { margin: 0; min-width: 0; }
+
+.widget {
+    position: relative;
+    width: 100%;
+    height: 100svh;
+    margin: 0 auto;
+    padding: clamp(6px, 2vw, 16px);
+    display: grid;
+    grid-template-rows: auto minmax(80px, 1fr);
+    gap: clamp(2px, 1vw, 8px);
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+header > div { min-width: 0; }
+
+.header-controls {
+    display: flex;
+    align-items: flex-start;
+    flex: none;
+}
+
+#send-help {
+    padding: 3px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#send-help:disabled { opacity: 0.4; cursor: default; }
+#send-help:focus-visible { outline: 1px solid currentColor; }
+
+h1 {
+    margin: 0;
+    font-size: clamp(14px, 5vw, 30px);
+    overflow-wrap: anywhere;
+}
+
+.widget-id {
+    margin: 2px 0 0;
+    color: #aaa;
+    font-size: clamp(9px, 2.5vw, 12px);
+    overflow-wrap: anywhere;
+}
+
+.connection-led {
+    flex: none;
+    width: 11px;
+    height: 11px;
+    margin: 4px;
+    border: 1px solid #777;
+    border-radius: 50%;
+    background: #777;
+}
+
+.connection-led[data-state="connected"] { background: #30bd58; border-color: #30bd58; }
+.connection-led[data-state="disconnected"],
+.connection-led[data-state="error"] { background: #df3838; border-color: #df3838; }
+
+.gauge {
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#dial {
+    display: block;
+    flex: 1 1 0;
+    width: 100%;
+    height: 0;
+    min-height: 0;
+    overflow: visible;
+}
+#error-status {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: max-content;
+    max-width: calc(100% - 12px);
+    max-height: calc(100% - 12px);
+    overflow: auto;
+    margin: 0;
+    padding: 8px;
+    color: #ffaca8;
+    background: #303030;
+    font-size: 13px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
